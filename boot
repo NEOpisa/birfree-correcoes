@@ -1,9 +1,10 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Conserta o boot de um PC com Birfree a partir de um sistema live (Linux Lite,
-# Zorin...). Não formata nada. Uso: sudo bash consertar-boot.sh
+# Zorin...). Não formata nada. Uso: sudo bash boot
 set -euo pipefail
 
+{
 M=/mnt/birfree
 LOG=/tmp/consertar-boot.log
 parar() { echo; echo "PAREI: $*"; echo "Mande uma foto desta tela ou o arquivo $LOG"; exit 1; }
@@ -12,7 +13,7 @@ limpar() {
     mountpoint -q "$M" && umount -R "$M" 2>/dev/null || true
 }
 
-[ "$(id -u)" = 0 ] || { echo "Rode com: sudo bash $0"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "Rode com sudo na frente do bash"; exit 1; }
 exec > >(tee "$LOG") 2>&1
 trap limpar EXIT
 [ -d /sys/firmware/efi ] || parar "o pendrive iniciou em modo antigo (BIOS/CSM). Reinicie e escolha a entrada UEFI dele no menu de boot."
@@ -98,3 +99,5 @@ chroot "$M" /usr/bin/env PATH=/usr/bin /bin/bash /root/.conserto.sh </dev/tty ||
 
 echo
 echo "Pronto. Reinicie (comando: reboot) e tire o pendrive."
+exit 0
+}
